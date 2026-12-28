@@ -57,8 +57,9 @@ function buildOrderedChars(rawChars) {
 
   for (const siblings of childrenByParent.values()) {
     siblings.sort((a, b) => {
+      if (a.seq !== b.seq) return b.seq - a.seq;
       if (a.siteId !== b.siteId) return a.siteId < b.siteId ? 1 : -1;
-      return b.seq - a.seq;
+      return 0 ; 
     });
   }
 
@@ -352,6 +353,9 @@ function CardModal({card, listId , wsCharQueue , wsConnected , onClose  , onTitl
 
     let prevCharId = beforeChars.length > 0 ? beforeChars[beforeChars.length - 1].charId : null;
     const insertedChars = [];
+    // next seq has to be bigger than every seq already in this card
+    const maxSeq = rawChars.reduce((max, c) => Math.max(max, c.seq), 0);
+    seqRef.current = Math.max(seqRef.current, maxSeq + 1);
     for (const ch of insertedText) {
       const newChar = {
         charId: crypto.randomUUID(),

@@ -44,8 +44,8 @@ public class RgaService {
         }
 
         Comparator<CardCharacter> tieBreaker = Comparator
-                .comparing(CardCharacter::getSiteId)
-                .thenComparing(CardCharacter::getSeq)
+                .comparing(CardCharacter::getSeq)
+                .thenComparing(CardCharacter::getSiteId)
                 .reversed();
 
         for (List<CardCharacter> siblings : childrenByParent.values()) {

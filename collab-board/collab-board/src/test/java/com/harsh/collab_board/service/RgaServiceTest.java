@@ -51,7 +51,7 @@ class RgaServiceTest {
     void concurrentInsert_samePosition_convergesRegardlessOfFeedOrder() {
         CardCharacter root = ch("R-1", "H", null, "siteA", 1);
         CardCharacter x = ch("A-2", "X", "R-1", "siteA", 2);
-        CardCharacter y = ch("B-1", "Y", "R-1", "siteB", 1);
+        CardCharacter y = ch("B-1", "Y", "R-1", "siteB", 2);
 
         List<CardCharacter> order1 = List.of(root, x, y);
         List<CardCharacter> order2 = List.of(root, y, x);
@@ -126,4 +126,14 @@ class RgaServiceTest {
         assertEquals(text, rebuilt.toString());
         assertEquals(2, ordered.size(), "Deleted char should be excluded from ordered list");
     }
+
+    @Test
+    void laterInsertBySecondUser_appearsAtCursor() {
+        CardCharacter a = ch("c1", "A", null, "siteB", 0);
+        CardCharacter b = ch("c2", "B", "c1", "siteB", 1);
+        CardCharacter x = ch("c3", "X", "c1", "siteA", 2);
+
+        assertEquals("AXB", rgaService.buildText(List.of(a, b, x)));
+    }
+    
 }
