@@ -3,15 +3,7 @@ import api from '../api/axios';
 import { throttle } from '../utils/remoteCursor';
 import RemoteCursorFlag from './RemoteCursorFlag';
 
-// near top of file, outside the component
-function getSiteId() {
-  let id = sessionStorage.getItem('cb-site-id');
-  if (!id) {
-    id = crypto.randomUUID();
-    sessionStorage.setItem('cb-site-id', id);
-  }
-  return id;
-}
+
 
 function diffStrings(oldStr, newStr) {
   let start = 0;
@@ -130,7 +122,7 @@ function CardModal({card, listId , wsCharQueue , wsConnected , onClose  , onTitl
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const seqRef = useRef(0);
-  const siteId = useState(() => getSiteId())[0];
+  const siteId = useState(() => crypto.randomUUID())[0];
   const pendingOpsRef = useRef([]);
   const prevConnectedRef = useRef(wsConnected);
   const textareaRef = useRef(null);
