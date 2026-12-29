@@ -46,11 +46,13 @@ Rather than reach for an existing CRDT library, this project implements a **Repl
 Each character in an editable field is a node with:
 - `charId` — a unique identifier
 - `siteId` — which client inserted it
-- `seq` — a per-site sequence number
+- `seq` — a Lamport-style counter, always higher than any `seq` already in the text
 - `afterId` — a parent pointer to the character it was inserted after, forming a causal chain
 - A tombstone flag instead of hard deletion, so deletes replicate safely even if they arrive out of order
 
-When two clients insert at the same position simultaneously, the CRDT resolves the ordering deterministically using `siteId` + `seq` as a tiebreaker — every client ends up with an identical final document, with no central lock and no last-write-wins data loss.
+When several characters are inserted after the same character, the one with the higher `seq` comes first, and `siteId` only breaks a tie. Every client ends up with the same text, with no central lock.
+
+**A bug I fixed:** `seq` used to restart at zero after a page reload, so text typed in the middle of a word could land in the wrong place. Each new `seq` now starts above the highest one already in the text. Every tab also gets its own `siteId`, because duplicating a tab used to copy it.
 
 ### Stable cursor tracking during concurrent edits
 
@@ -161,7 +163,6 @@ collab-board/
 
 - Global `@ControllerAdvice` for structured error responses (currently unhandled exceptions surface as generic 403s due to how Spring Security wraps filter-chain errors)
 - Move remaining plaintext-adjacent config to Azure Key Vault references
-- Automated test suite (unit tests for the CRDT merge logic in particular)
 - Board-level activity history / audit log
 
 ---
